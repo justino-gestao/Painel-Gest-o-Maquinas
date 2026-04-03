@@ -1,6 +1,16 @@
 export default {
   async fetch(request) {
-    const html = `<!DOCTYPE html>
+    const html = getHTML();
+    return new Response(html, {
+      headers: {
+        "Content-Type": "text/html;charset=UTF-8",
+      },
+    });
+  },
+};
+
+function getHTML() {
+  return `<!DOCTYPE html>
 <html lang="pt-BR">
 <head>
     <meta charset="UTF-8">
@@ -42,6 +52,7 @@ export default {
         th { background: #F6B01F; color: #000; padding: 10px; font-size: 13px; text-align: left; }
         td { padding: 10px; border-bottom: 1px solid #333; font-size: 13px; }
         .whatsapp-btn { background: #25D366; color: white; }
+        textarea.input { resize: vertical; }
         @media (max-width: 600px) { .stats-grid { grid-template-columns: repeat(3, 1fr); } .tabs { grid-template-columns: repeat(2, 1fr); } }
     </style>
 </head>
@@ -150,9 +161,9 @@ export default {
                 <div class="stat-card"><div class="stat-value" id="statAlertas" style="color: #ff0000;">0</div><div class="stat-label">Alertas</div></div>
             </div>
             <div class="tabs">
-                <div class="tab active" onclick="mudarAba('equipamentos')">🔧 Equip.</div>
-                <div class="tab" onclick="mudarAba('servicos')">📝 Serviços</div>
-                <div class="tab" onclick="mudarAba('planilha')">📊 Planilha</div>
+                <div class="tab active" onclick="mudarAba('equipamentos', this)">🔧 Equip.</div>
+                <div class="tab" onclick="mudarAba('servicos', this)">📝 Serviços</div>
+                <div class="tab" onclick="mudarAba('planilha', this)">📊 Planilha</div>
             </div>
             <div id="abaEquipamentos"><h3 class="titulo">🔧 Equipamentos</h3><div id="listaEquipamentos"></div></div>
             <div id="abaServicos" class="hidden"><h3 class="titulo">📝 Serviços</h3><div id="listaServicos"></div></div>
@@ -183,99 +194,104 @@ export default {
 </div>
 
 <script>
-let equipamentos = [];
-let servicos = [];
-let usuarioTecnico = null;
+var equipamentos = [];
+var servicos = [];
+var usuarioTecnico = null;
 
 function carregarDados() {
-    const eq = localStorage.getItem('macromaq_equipamentos');
-    const serv = localStorage.getItem('macromaq_servicos');
-    if (eq) equipamentos = JSON.parse(eq);
-    if (serv) servicos = JSON.parse(serv);
+    try {
+        var eq = localStorage.getItem('macromaq_equipamentos');
+        var serv = localStorage.getItem('macromaq_servicos');
+        if (eq) equipamentos = JSON.parse(eq);
+        if (serv) servicos = JSON.parse(serv);
+    } catch(e) {}
 }
 
 function salvarDados() {
-    localStorage.setItem('macromaq_equipamentos', JSON.stringify(equipamentos));
-    localStorage.setItem('macromaq_servicos', JSON.stringify(servicos));
+    try {
+        localStorage.setItem('macromaq_equipamentos', JSON.stringify(equipamentos));
+        localStorage.setItem('macromaq_servicos', JSON.stringify(servicos));
+    } catch(e) {}
 }
 
 function irPara(tela) {
-    const telas = ['telaInicial', 'telaLancamento', 'telaCadastro', 'telaTecnico', 'telaAdmin', 'telaCliente'];
-    telas.forEach(t => document.getElementById(t).classList.add('hidden'));
-    document.getElementById('tela' + tela.charAt(0).toUpperCase() + tela.slice(1)).classList.remove('hidden');
+    var telas = ['telaInicial', 'telaLancamento', 'telaCadastro', 'telaTecnico', 'telaAdmin', 'telaCliente'];
+    telas.forEach(function(t) { document.getElementById(t).classList.add('hidden'); });
+    var id = 'tela' + tela.charAt(0).toUpperCase() + tela.slice(1);
+    document.getElementById(id).classList.remove('hidden');
 }
 
 function calcularAlerta(h) {
     if (h < 100) {
-        const faltam = 100 - h;
-        if (faltam <= 15) return { status: 'critical', msg: \`⚠️ Atenção à Manutenção!\\nNão perca sua garantia — realize sua revisão com a Macromaq!\\n⏰ Faltam \${faltam.toFixed(0)}h para revisão de 100h\` };
-        return { status: 'ok', msg: \`✅ Próxima revisão: 100h (faltam \${faltam.toFixed(0)}h)\` };
+        var faltam = 100 - h;
+        if (faltam <= 15) return { status: 'critical', msg: 'Atencao a Manutencao!\\nNao perca sua garantia - realize sua revisao com a Macromaq!\\nFaltam ' + faltam.toFixed(0) + 'h para revisao de 100h' };
+        return { status: 'ok', msg: 'Proxima revisao: 100h (faltam ' + faltam.toFixed(0) + 'h)' };
     }
-    const proxima = Math.ceil(h / 250) * 250;
-    const faltam = proxima - h;
-    if (faltam <= 50 && faltam >= 0) return { status: 'critical', msg: \`⚠️ Atenção à Manutenção!\\nNão perca sua garantia — realize sua revisão com a Macromaq!\\n⏰ Faltam \${faltam.toFixed(0)}h para revisão de \${proxima}h\` };
-    if (faltam < 0 && Math.abs(faltam) <= 50) return { status: 'critical', msg: \`⚠️ Atenção à Manutenção!\\nNão perca sua garantia — realize sua revisão com a Macromaq!\\n⏰ Passou \${Math.abs(faltam).toFixed(0)}h da revisão de \${proxima}h\` };
-    return { status: 'ok', msg: \`✅ Próxima revisão: \${proxima}h (faltam \${faltam.toFixed(0)}h)\` };
+    var proxima = Math.ceil(h / 250) * 250;
+    var faltam2 = proxima - h;
+    if (faltam2 <= 50 && faltam2 >= 0) return { status: 'critical', msg: 'Atencao a Manutencao!\\nNao perca sua garantia!\\nFaltam ' + faltam2.toFixed(0) + 'h para revisao de ' + proxima + 'h' };
+    if (faltam2 < 0 && Math.abs(faltam2) <= 50) return { status: 'critical', msg: 'Atencao a Manutencao!\\nPassou ' + Math.abs(faltam2).toFixed(0) + 'h da revisao de ' + proxima + 'h' };
+    return { status: 'ok', msg: 'Proxima revisao: ' + proxima + 'h (faltam ' + faltam2.toFixed(0) + 'h)' };
 }
 
 function formatarDocumento(doc) {
-    const num = doc.replace(/\\D/g, '');
+    var num = doc.replace(/\\D/g, '');
     if (num.length <= 11) return num.replace(/(\\d{3})(\\d{3})(\\d{3})(\\d{2})/, '$1.$2.$3-$4');
     return num.replace(/(\\d{2})(\\d{3})(\\d{3})(\\d{4})(\\d{2})/, '$1.$2.$3/$4-$5');
 }
 
 function fileToBase64(file) {
-    return new Promise((resolve, reject) => {
-        const reader = new FileReader();
-        reader.onload = () => resolve(reader.result);
+    return new Promise(function(resolve, reject) {
+        var reader = new FileReader();
+        reader.onload = function() { resolve(reader.result); };
         reader.onerror = reject;
         reader.readAsDataURL(file);
     });
 }
 
 async function lancarHorimetro() {
-    const serial = document.getElementById('lancSerial').value.toUpperCase();
-    const horimetro = parseFloat(document.getElementById('lancHorimetro').value);
-    const foto = document.getElementById('lancFoto').files[0];
-    if (!serial || !horimetro || !foto) { alert('❌ Preencha todos os campos!'); return; }
-    const eq = equipamentos.find(e => e.serial === serial);
-    if (!eq) { alert('❌ Equipamento não encontrado! Cadastre primeiro.'); return; }
-    const fotoBase64 = await fileToBase64(foto);
+    var serial = document.getElementById('lancSerial').value.toUpperCase();
+    var horimetro = parseFloat(document.getElementById('lancHorimetro').value);
+    var foto = document.getElementById('lancFoto').files[0];
+    if (!serial || !horimetro || !foto) { alert('Preencha todos os campos!'); return; }
+    var eq = equipamentos.find(function(e) { return e.serial === serial; });
+    if (!eq) { alert('Equipamento nao encontrado! Cadastre primeiro.'); return; }
+    var fotoBase64 = await fileToBase64(foto);
     eq.horimetros.push({ valor: horimetro, foto: fotoBase64, data: new Date().toLocaleString('pt-BR'), tipo: 'lancamento' });
     salvarDados();
-    alert('✅ Horímetro lançado!');
+    alert('Horimetro lancado com sucesso!');
     document.getElementById('lancSerial').value = '';
     document.getElementById('lancHorimetro').value = '';
     document.getElementById('lancFoto').value = '';
 }
 
 async function cadastrarEquipamento() {
-    const serial = document.getElementById('cadSerial').value.toUpperCase();
-    const cpfCnpj = formatarDocumento(document.getElementById('cadCpfCnpj').value);
-    const nome = document.getElementById('cadNome').value;
-    const whatsapp = document.getElementById('cadWhatsapp').value;
-    const fotoPlaca = document.getElementById('cadFotoPlaca').files[0];
-    const fotoHor = document.getElementById('cadFotoHor').files[0];
-    const horIni = parseFloat(document.getElementById('cadHorIni').value);
-    if (!serial || !cpfCnpj || !nome || !whatsapp || !horIni) { alert('❌ Preencha os campos obrigatórios!'); return; }
-    if (equipamentos.find(e => e.serial === serial)) { alert('❌ Equipamento já cadastrado!'); return; }
-    let placaBase64 = null, horBase64 = null;
+    var serial = document.getElementById('cadSerial').value.toUpperCase();
+    var cpfCnpj = formatarDocumento(document.getElementById('cadCpfCnpj').value);
+    var nome = document.getElementById('cadNome').value;
+    var whatsapp = document.getElementById('cadWhatsapp').value;
+    var fotoPlaca = document.getElementById('cadFotoPlaca').files[0];
+    var fotoHor = document.getElementById('cadFotoHor').files[0];
+    var horIni = parseFloat(document.getElementById('cadHorIni').value);
+    if (!serial || !cpfCnpj || !nome || !whatsapp || isNaN(horIni)) { alert('Preencha os campos obrigatorios!'); return; }
+    if (equipamentos.find(function(e) { return e.serial === serial; })) { alert('Equipamento ja cadastrado!'); return; }
+    var placaBase64 = null, horBase64 = null;
     if (fotoPlaca) placaBase64 = await fileToBase64(fotoPlaca);
     if (fotoHor) horBase64 = await fileToBase64(fotoHor);
-    equipamentos.push({ id: Date.now(), serial, cpfCnpj, nome, whatsapp, fotoPlaca: placaBase64, horimetros: [{ valor: horIni, foto: horBase64, data: new Date().toLocaleString('pt-BR'), tipo: 'cadastro' }], dataCadastro: new Date().toLocaleString('pt-BR') });
+    equipamentos.push({ id: Date.now(), serial: serial, cpfCnpj: cpfCnpj, nome: nome, whatsapp: whatsapp, fotoPlaca: placaBase64, horimetros: [{ valor: horIni, foto: horBase64, data: new Date().toLocaleString('pt-BR'), tipo: 'cadastro' }], dataCadastro: new Date().toLocaleString('pt-BR') });
     salvarDados();
-    alert('✅ Equipamento cadastrado!');
-    ['cadSerial','cadCpfCnpj','cadNome','cadWhatsapp','cadFotoPlaca','cadFotoHor','cadHorIni'].forEach(id => document.getElementById(id).value = '');
+    alert('Equipamento cadastrado com sucesso!');
+    ['cadSerial','cadCpfCnpj','cadNome','cadWhatsapp','cadFotoPlaca','cadFotoHor','cadHorIni'].forEach(function(id) { document.getElementById(id).value = ''; });
 }
 
 function loginTecnico() {
-    const senha = document.getElementById('tecnicoSenha').value;
+    var senha = document.getElementById('tecnicoSenha').value;
     if (senha === 'Daniel' || senha === 'Roberto') {
         usuarioTecnico = senha;
-        document.getElementById('tecnicoNome').textContent = 'TÉCNICO: ' + senha;
+        document.getElementById('tecnicoNome').textContent = 'TECNICO: ' + senha;
         document.getElementById('tecnicoLogin').classList.add('hidden');
         document.getElementById('tecnicoLogado').classList.remove('hidden');
-    } else { alert('❌ Senha incorreta!'); }
+    } else { alert('Senha incorreta!'); }
 }
 
 function sairTecnico() {
@@ -286,27 +302,27 @@ function sairTecnico() {
 }
 
 async function lancarServico() {
-    const serial = document.getElementById('tecSerial').value.toUpperCase();
-    const horimetro = parseFloat(document.getElementById('tecHorimetro').value);
-    const descricao = document.getElementById('tecDescricao').value;
-    const foto = document.getElementById('tecFoto').files[0];
-    if (!serial || !horimetro || !descricao || !foto) { alert('❌ Preencha todos os campos!'); return; }
-    const fotoBase64 = await fileToBase64(foto);
-    servicos.push({ id: Date.now(), serial, tecnico: usuarioTecnico, horimetro, foto: fotoBase64, descricao, data: new Date().toLocaleString('pt-BR') });
-    const eq = equipamentos.find(e => e.serial === serial);
+    var serial = document.getElementById('tecSerial').value.toUpperCase();
+    var horimetro = parseFloat(document.getElementById('tecHorimetro').value);
+    var descricao = document.getElementById('tecDescricao').value;
+    var foto = document.getElementById('tecFoto').files[0];
+    if (!serial || !horimetro || !descricao || !foto) { alert('Preencha todos os campos!'); return; }
+    var fotoBase64 = await fileToBase64(foto);
+    servicos.push({ id: Date.now(), serial: serial, tecnico: usuarioTecnico, horimetro: horimetro, foto: fotoBase64, descricao: descricao, data: new Date().toLocaleString('pt-BR') });
+    var eq = equipamentos.find(function(e) { return e.serial === serial; });
     if (eq) eq.horimetros.push({ valor: horimetro, foto: fotoBase64, data: new Date().toLocaleString('pt-BR'), tecnico: usuarioTecnico });
     salvarDados();
-    alert('✅ Serviço lançado!');
-    ['tecSerial','tecHorimetro','tecDescricao','tecFoto'].forEach(id => document.getElementById(id).value = '');
+    alert('Servico lancado com sucesso!');
+    ['tecSerial','tecHorimetro','tecDescricao','tecFoto'].forEach(function(id) { document.getElementById(id).value = ''; });
 }
 
 function loginAdmin() {
-    const senha = document.getElementById('adminSenha').value;
+    var senha = document.getElementById('adminSenha').value;
     if (senha === '195396') {
         document.getElementById('adminLogin').classList.add('hidden');
         document.getElementById('adminLogado').classList.remove('hidden');
         carregarDashboardAdmin();
-    } else { alert('❌ Senha incorreta!'); }
+    } else { alert('Senha incorreta!'); }
 }
 
 function sairAdmin() {
@@ -318,9 +334,9 @@ function sairAdmin() {
 function carregarDashboardAdmin() {
     document.getElementById('statEquips').textContent = equipamentos.length;
     document.getElementById('statServs').textContent = servicos.length;
-    let alertas = 0;
-    equipamentos.forEach(eq => {
-        const ultimo = eq.horimetros[eq.horimetros.length - 1];
+    var alertas = 0;
+    equipamentos.forEach(function(eq) {
+        var ultimo = eq.horimetros[eq.horimetros.length - 1];
         if (ultimo && calcularAlerta(ultimo.valor).status === 'critical') alertas++;
     });
     document.getElementById('statAlertas').textContent = alertas;
@@ -329,87 +345,94 @@ function carregarDashboardAdmin() {
 }
 
 function renderizarEquipamentosAdmin() {
-    const html = equipamentos.map(eq => {
-        const ultimo = eq.horimetros[eq.horimetros.length - 1];
-        const alert = ultimo ? calcularAlerta(ultimo.valor) : null;
-        return \`<div class="card card-equipamento">
-            <h4 style="color: #F6B01F; margin-bottom: 10px;">📟 \${eq.serial}</h4>
-            <div class="info-line"><strong>Cliente:</strong> \${eq.nome}</div>
-            <div class="info-line"><strong>CPF/CNPJ:</strong> \${eq.cpfCnpj}</div>
-            <div class="info-line"><strong>WhatsApp:</strong> \${eq.whatsapp}</div>
-            \${ultimo ? \`<div class="info-line"><strong>Último:</strong> \${ultimo.valor}h</div>\` : ''}
-            \${alert ? \`<div class="\${alert.status === 'critical' ? 'alerta-critico' : 'alerta-ok'}">\${alert.msg.replace(/\\n/g, '<br>')}</div>\` : ''}
-            \${alert && alert.status === 'critical' ? \`<button class="btn btn-small whatsapp-btn" onclick="enviarWhatsApp('\${eq.id}')">📲 WhatsApp</button>\` : ''}
-            <button class="btn btn-small btn-secondary" onclick="excluirEquip('\${eq.id}')">🗑️ Excluir</button>
-        </div>\`;
+    var html = equipamentos.map(function(eq) {
+        var ultimo = eq.horimetros[eq.horimetros.length - 1];
+        var alrt = ultimo ? calcularAlerta(ultimo.valor) : null;
+        var alertHtml = alrt ? '<div class="' + (alrt.status === 'critical' ? 'alerta-critico' : 'alerta-ok') + '">' + alrt.msg.replace(/\\n/g, '<br>') + '</div>' : '';
+        var zapBtn = (alrt && alrt.status === 'critical') ? '<button class="btn btn-small whatsapp-btn" onclick="enviarWhatsApp(' + eq.id + ')">WhatsApp</button>' : '';
+        return '<div class="card card-equipamento"><h4 style="color: #F6B01F; margin-bottom: 10px;">' + eq.serial + '</h4>'
+            + '<div class="info-line"><strong>Cliente:</strong> ' + eq.nome + '</div>'
+            + '<div class="info-line"><strong>CPF/CNPJ:</strong> ' + eq.cpfCnpj + '</div>'
+            + '<div class="info-line"><strong>WhatsApp:</strong> ' + eq.whatsapp + '</div>'
+            + (ultimo ? '<div class="info-line"><strong>Ultimo:</strong> ' + ultimo.valor + 'h</div>' : '')
+            + alertHtml + zapBtn
+            + '<button class="btn btn-small btn-secondary" onclick="excluirEquip(' + eq.id + ')">Excluir</button></div>';
     }).join('');
-    document.getElementById('listaEquipamentos').innerHTML = html || '<p style="text-align: center; color: #999;">Nenhum equipamento</p>';
+    document.getElementById('listaEquipamentos').innerHTML = html || '<p style="text-align:center;color:#999;">Nenhum equipamento</p>';
 }
 
 function renderizarServicosAdmin() {
-    const html = servicos.map(serv => \`
-        <div class="card">
-            <div class="info-line"><strong>Equipamento:</strong> \${serv.serial}</div>
-            <div class="info-line"><strong>Técnico:</strong> \${serv.tecnico}</div>
-            <div class="info-line"><strong>Data:</strong> \${serv.data}</div>
-            <div class="info-line"><strong>Horímetro:</strong> \${serv.horimetro}h</div>
-            <div class="info-line">\${serv.descricao}</div>
-            <button class="btn btn-small btn-secondary" onclick="excluirServ('\${serv.id}')">🗑️ Excluir</button>
-        </div>
-    \`).join('');
-    document.getElementById('listaServicos').innerHTML = html || '<p style="text-align: center; color: #999;">Nenhum serviço</p>';
+    var html = servicos.map(function(serv) {
+        return '<div class="card">'
+            + '<div class="info-line"><strong>Equipamento:</strong> ' + serv.serial + '</div>'
+            + '<div class="info-line"><strong>Tecnico:</strong> ' + serv.tecnico + '</div>'
+            + '<div class="info-line"><strong>Data:</strong> ' + serv.data + '</div>'
+            + '<div class="info-line"><strong>Horimetro:</strong> ' + serv.horimetro + 'h</div>'
+            + '<div class="info-line">' + serv.descricao + '</div>'
+            + '<button class="btn btn-small btn-secondary" onclick="excluirServ(' + serv.id + ')">Excluir</button></div>';
+    }).join('');
+    document.getElementById('listaServicos').innerHTML = html || '<p style="text-align:center;color:#999;">Nenhum servico</p>';
 }
 
-function mudarAba(aba) {
-    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
-    event.target.classList.add('active');
-    document.getElementById('abaEquipamentos').classList.add('hidden');
-    document.getElementById('abaServicos').classList.add('hidden');
-    document.getElementById('abaPlanilha').classList.add('hidden');
+function mudarAba(aba, el) {
+    document.querySelectorAll('.tab').forEach(function(t) { t.classList.remove('active'); });
+    el.classList.add('active');
+    ['abaEquipamentos','abaServicos','abaPlanilha'].forEach(function(id) { document.getElementById(id).classList.add('hidden'); });
     if (aba === 'equipamentos') document.getElementById('abaEquipamentos').classList.remove('hidden');
     if (aba === 'servicos') document.getElementById('abaServicos').classList.remove('hidden');
     if (aba === 'planilha') { document.getElementById('abaPlanilha').classList.remove('hidden'); renderizarPlanilha(); }
 }
 
 function renderizarPlanilha() {
-    const html = \`<table><thead><tr><th>Serial</th><th>Cliente</th><th>Técnico</th><th>Data</th><th>Horas</th></tr></thead><tbody>
-        \${servicos.map(s => { const eq = equipamentos.find(e => e.serial === s.serial); return \`<tr><td>\${s.serial}</td><td>\${eq?.nome || '-'}</td><td>\${s.tecnico}</td><td>\${s.data}</td><td>\${s.horimetro}h</td></tr>\`; }).join('')}
-    </tbody></table>\`;
-    document.getElementById('tabelaPlanilha').innerHTML = html;
+    var rows = servicos.map(function(s) {
+        var eq = equipamentos.find(function(e) { return e.serial === s.serial; });
+        return '<tr><td>' + s.serial + '</td><td>' + (eq ? eq.nome : '-') + '</td><td>' + s.tecnico + '</td><td>' + s.data + '</td><td>' + s.horimetro + 'h</td></tr>';
+    }).join('');
+    document.getElementById('tabelaPlanilha').innerHTML = '<table><thead><tr><th>Serial</th><th>Cliente</th><th>Tecnico</th><th>Data</th><th>Horas</th></tr></thead><tbody>' + rows + '</tbody></table>';
 }
 
 function baixarPlanilha() {
-    const csv = [
-        ['Serial', 'Cliente', 'CPF/CNPJ', 'WhatsApp', 'Técnico', 'Data', 'Horímetro', 'Descrição'].join(';'),
-        ...servicos.map(s => { const eq = equipamentos.find(e => e.serial === s.serial); return [s.serial, eq?.nome || '', eq?.cpfCnpj || '', eq?.whatsapp || '', s.tecnico, s.data, s.horimetro, \`"\${s.descricao}"\`].join(';'); })
-    ].join('\\n');
-    const blob = new Blob(['\\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
+    var linhas = ['Serial;Cliente;CPF/CNPJ;WhatsApp;Tecnico;Data;Horimetro;Descricao'];
+    servicos.forEach(function(s) {
+        var eq = equipamentos.find(function(e) { return e.serial === s.serial; });
+        linhas.push([s.serial, eq ? eq.nome : '', eq ? eq.cpfCnpj : '', eq ? eq.whatsapp : '', s.tecnico, s.data, s.horimetro, '"' + s.descricao + '"'].join(';'));
+    });
+    var csv = linhas.join('\\n');
+    var blob = new Blob(['\\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
     a.href = url; a.download = 'macromaq_servicos.csv'; a.click();
     URL.revokeObjectURL(url);
 }
 
 function enviarWhatsApp(eqId) {
-    const eq = equipamentos.find(e => e.id == eqId);
-    const whats = eq.whatsapp.replace(/\\D/g, '');
-    const ultimo = eq.horimetros[eq.horimetros.length - 1];
-    const msg = \`🔧 *Macromaq - Filial Belo Horizonte*\\nJuntos movimentando soluções!\\n\\nOlá, *\${eq.nome}*!\\n\\n⚠️ *ATENÇÃO: Sua revisão está vencendo!*\\n\\n📟 Equipamento: *\${eq.serial}*\\n📊 Horímetro: *\${ultimo.valor}h*\\n\\n❗ *IMPORTANTE:* Caso a revisão vença ou não seja realizada, você *perderá a garantia* do equipamento!\\n\\n📞 Confirme: (31) 3333-3333\\n\\n---\\n*Macromaq - Filial Belo Horizonte*\\nJuntos movimentando soluções!\`;
-    window.open(\`https://wa.me/55\${whats}?text=\${encodeURIComponent(msg)}\`, '_blank');
+    var eq = equipamentos.find(function(e) { return e.id == eqId; });
+    var whats = eq.whatsapp.replace(/\\D/g, '');
+    var ultimo = eq.horimetros[eq.horimetros.length - 1];
+    var msg = 'Macromaq - Filial Belo Horizonte\\nJuntos movimentando solucoes!\\n\\nOla, ' + eq.nome + '!\\n\\nATENCAO: Sua revisao esta vencendo!\\n\\nEquipamento: ' + eq.serial + '\\nHorimetro: ' + ultimo.valor + 'h\\n\\nIMPORTANTE: Caso a revisao venca ou nao seja realizada, voce perdera a garantia do equipamento!\\n\\nConfirme: (31) 3333-3333\\n\\nMacromaq - Filial Belo Horizonte';
+    window.open('https://wa.me/55' + whats + '?text=' + encodeURIComponent(msg), '_blank');
 }
 
 function excluirEquip(eqId) {
-    if (confirm('Excluir equipamento?')) { equipamentos = equipamentos.filter(e => e.id != eqId); salvarDados(); carregarDashboardAdmin(); }
+    if (confirm('Excluir equipamento?')) {
+        equipamentos = equipamentos.filter(function(e) { return e.id != eqId; });
+        salvarDados();
+        carregarDashboardAdmin();
+    }
 }
 
 function excluirServ(servId) {
-    if (confirm('Excluir serviço?')) { servicos = servicos.filter(s => s.id != servId); salvarDados(); renderizarServicosAdmin(); }
+    if (confirm('Excluir servico?')) {
+        servicos = servicos.filter(function(s) { return s.id != servId; });
+        salvarDados();
+        renderizarServicosAdmin();
+    }
 }
 
 function loginCliente() {
-    const cpf = formatarDocumento(document.getElementById('clienteCpf').value);
-    const meusEquips = equipamentos.filter(e => e.cpfCnpj === cpf);
-    if (meusEquips.length === 0) { alert('❌ Nenhum equipamento encontrado para este documento!'); return; }
+    var cpf = formatarDocumento(document.getElementById('clienteCpf').value);
+    var meusEquips = equipamentos.filter(function(e) { return e.cpfCnpj === cpf; });
+    if (meusEquips.length === 0) { alert('Nenhum equipamento encontrado para este documento!'); return; }
     document.getElementById('clienteDoc').textContent = cpf;
     document.getElementById('clienteLogin').classList.add('hidden');
     document.getElementById('clienteLogado').classList.remove('hidden');
@@ -423,42 +446,33 @@ function sairCliente() {
 }
 
 function renderizarClienteDados(cpf) {
-    const meusEquips = equipamentos.filter(e => e.cpfCnpj === cpf);
-    const meusServs = servicos.filter(s => meusEquips.some(e => e.serial === s.serial));
-    const htmlEquips = meusEquips.map(eq => {
-        const ultimo = eq.horimetros[eq.horimetros.length - 1];
-        const alert = ultimo ? calcularAlerta(ultimo.valor) : null;
-        return \`<div class="card card-equipamento">
-            <h4 style="color: #F6B01F;">📟 \${eq.serial}</h4>
-            \${ultimo ? \`<p style="font-size: 24px; font-weight: bold; color: #F6B01F; margin: 10px 0;">\${ultimo.valor}h</p>\` : ''}
-            \${alert ? \`<div class="\${alert.status === 'critical' ? 'alerta-critico' : 'alerta-ok'}">\${alert.msg.replace(/\\n/g, '<br>')}</div>\` : ''}
-            <h5 style="margin-top: 15px;">Histórico:</h5>
-            <table><thead><tr><th>Data</th><th>Horas</th><th>Técnico</th></tr></thead>
-            <tbody>\${eq.horimetros.map(h => \`<tr><td>\${h.data}</td><td>\${h.valor}h</td><td>\${h.tecnico || '-'}</td></tr>\`).join('')}</tbody></table>
-        </div>\`;
+    var meusEquips = equipamentos.filter(function(e) { return e.cpfCnpj === cpf; });
+    var meusServs = servicos.filter(function(s) { return meusEquips.some(function(e) { return e.serial === s.serial; }); });
+    var htmlEquips = meusEquips.map(function(eq) {
+        var ultimo = eq.horimetros[eq.horimetros.length - 1];
+        var alrt = ultimo ? calcularAlerta(ultimo.valor) : null;
+        var alertHtml = alrt ? '<div class="' + (alrt.status === 'critical' ? 'alerta-critico' : 'alerta-ok') + '">' + alrt.msg.replace(/\\n/g, '<br>') + '</div>' : '';
+        var hist = eq.horimetros.map(function(h) { return '<tr><td>' + h.data + '</td><td>' + h.valor + 'h</td><td>' + (h.tecnico || '-') + '</td></tr>'; }).join('');
+        return '<div class="card card-equipamento"><h4 style="color:#F6B01F;">' + eq.serial + '</h4>'
+            + (ultimo ? '<p style="font-size:24px;font-weight:bold;color:#F6B01F;margin:10px 0;">' + ultimo.valor + 'h</p>' : '')
+            + alertHtml
+            + '<h5 style="margin-top:15px;">Historico:</h5>'
+            + '<table><thead><tr><th>Data</th><th>Horas</th><th>Tecnico</th></tr></thead><tbody>' + hist + '</tbody></table></div>';
     }).join('');
-    const htmlServs = meusServs.map(serv => \`
-        <div class="card">
-            <div class="info-line"><strong>Equipamento:</strong> \${serv.serial}</div>
-            <div class="info-line"><strong>Técnico:</strong> \${serv.tecnico}</div>
-            <div class="info-line"><strong>Data:</strong> \${serv.data}</div>
-            <div class="info-line"><strong>Horímetro:</strong> \${serv.horimetro}h</div>
-            <div class="info-line">\${serv.descricao}</div>
-        </div>
-    \`).join('');
-    document.getElementById('clienteEquipamentos').innerHTML = htmlEquips || '<p style="text-align: center; color: #999;">Nenhum equipamento</p>';
-    document.getElementById('clienteServicos').innerHTML = htmlServs || '<p style="text-align: center; color: #999;">Nenhuma manutenção</p>';
+    var htmlServs = meusServs.map(function(serv) {
+        return '<div class="card">'
+            + '<div class="info-line"><strong>Equipamento:</strong> ' + serv.serial + '</div>'
+            + '<div class="info-line"><strong>Tecnico:</strong> ' + serv.tecnico + '</div>'
+            + '<div class="info-line"><strong>Data:</strong> ' + serv.data + '</div>'
+            + '<div class="info-line"><strong>Horimetro:</strong> ' + serv.horimetro + 'h</div>'
+            + '<div class="info-line">' + serv.descricao + '</div></div>';
+    }).join('');
+    document.getElementById('clienteEquipamentos').innerHTML = htmlEquips || '<p style="text-align:center;color:#999;">Nenhum equipamento</p>';
+    document.getElementById('clienteServicos').innerHTML = htmlServs || '<p style="text-align:center;color:#999;">Nenhuma manutencao</p>';
 }
 
 carregarDados();
 <\/script>
 </body>
 </html>`;
-
-    return new Response(html, {
-      headers: {
-        "Content-Type": "text/html;charset=UTF-8",
-      },
-    });
-  },
-};
+}

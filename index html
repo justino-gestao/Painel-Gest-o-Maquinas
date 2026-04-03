@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gestão de Frota - Justino</title>
+    <style>
+        body { font-family: sans-serif; background: #f0f2f5; text-align: center; padding: 15px; color: #333; }
+        .card { background: white; padding: 20px; border-radius: 20px; box-shadow: 0 8px 16px rgba(0,0,0,0.1); max-width: 450px; margin: 0 auto; border-top: 12px solid #ffcc00; }
+        .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; }
+        .status-alerta { background: #fff1f0; border: 2px solid #ff4d4f; color: #cf1322; padding: 12px; border-radius: 10px; font-weight: bold; margin: 15px 0; animation: blink 1.5s infinite; }
+        @keyframes blink { 0% {opacity: 1;} 50% {opacity: 0.7;} 100% {opacity: 1;} }
+        .info-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; text-align: left; background: #f9f9f9; padding: 15px; border-radius: 10px; }
+        .label { font-size: 12px; color: #888; display: block; }
+        .valor { font-size: 16px; font-weight: bold; }
+        .btn-zap { background: #25d366; color: white; border: none; padding: 15px; border-radius: 50px; cursor: pointer; font-size: 16px; font-weight: bold; width: 100%; margin-top: 20px; box-shadow: 0 4px 10px rgba(37, 211, 102, 0.3); }
+    </style>
+</head>
+<body>
+    <div class="card">
+        <div class="header">
+            <h2 style="margin:0;">🚜 Minha Frota</h2>
+            <span style="font-size: 12px; background: #eee; padding: 5px; border-radius: 5px;">ID: #001</span>
+        </div>
+        
+        <div class="info-grid">
+            <div><span class="label">SÉRIE:</span><span class="valor">H2026-XYZ</span></div>
+            <div><span class="label">EMPRESA:</span><span class="valor">EPILIFT</span></div>
+            <div><span class="label">HORÍMETRO:</span><span class="valor">85h / 100h</span></div>
+            <div><span class="label">ÚLT. REVISÃO:</span><span class="valor">Há 80 dias</span></div>
+        </div>
+
+        <div class="status-alerta">
+            🚨 REVISÃO PENDENTE!<br>
+            <small>Faltam 15h (Uso) ou 10 dias (Tempo)</small>
+        </div>
+
+        <p style="font-size: 13px; color: #666;">Próximo passo: Revisão de 100h ou Vencimento de 3 meses.</p>
+
+        <button class="btn-zap" onclick="alert('Enviando alerta de manutenção para o WhatsApp da Macromaq...')">
+            📲 Agendar Manutenção Agora
+        </button>
+    </div>
+</body>
+</html>

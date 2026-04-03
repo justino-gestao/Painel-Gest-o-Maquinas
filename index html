@@ -1,45 +1,464 @@
-<!DOCTYPE html>
-<html lang="pt-br">
+export default {
+  async fetch(request) {
+    const html = `<!DOCTYPE html>
+<html lang="pt-BR">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Gestão de Frota - Justino</title>
+    <title>Macromaq - Sistema de Gestão</title>
     <style>
-        body { font-family: sans-serif; background: #f0f2f5; text-align: center; padding: 15px; color: #333; }
-        .card { background: white; padding: 20px; border-radius: 20px; box-shadow: 0 8px 16px rgba(0,0,0,0.1); max-width: 450px; margin: 0 auto; border-top: 12px solid #ffcc00; }
-        .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; }
-        .status-alerta { background: #fff1f0; border: 2px solid #ff4d4f; color: #cf1322; padding: 12px; border-radius: 10px; font-weight: bold; margin: 15px 0; animation: blink 1.5s infinite; }
-        @keyframes blink { 0% {opacity: 1;} 50% {opacity: 0.7;} 100% {opacity: 1;} }
-        .info-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; text-align: left; background: #f9f9f9; padding: 15px; border-radius: 10px; }
-        .label { font-size: 12px; color: #888; display: block; }
-        .valor { font-size: 16px; font-weight: bold; }
-        .btn-zap { background: #25d366; color: white; border: none; padding: 15px; border-radius: 50px; cursor: pointer; font-size: 16px; font-weight: bold; width: 100%; margin-top: 20px; box-shadow: 0 4px 10px rgba(37, 211, 102, 0.3); }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: linear-gradient(135deg, #0a0a0a 0%, #1a1a1a 100%); min-height: 100vh; padding: 15px; color: #fff; }
+        .container { max-width: 800px; margin: 0 auto; }
+        .logo-header { background: linear-gradient(135deg, #F6B01F 0%, #e5a00f 100%); padding: 20px; border-radius: 15px; text-align: center; margin-bottom: 20px; box-shadow: 0 5px 20px rgba(246, 176, 31, 0.3); }
+        .logo-text { font-size: 32px; font-weight: 900; color: #000; letter-spacing: 3px; }
+        .logo-subtitle { font-size: 12px; color: #000; font-weight: bold; margin-top: 5px; opacity: 0.8; }
+        .card { background: #1a1a1a; border: 1px solid #333; border-radius: 15px; padding: 20px; margin-bottom: 15px; box-shadow: 0 4px 15px rgba(0,0,0,0.3); }
+        .card-equipamento { border-left: 5px solid #F6B01F; }
+        .stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 15px; margin-bottom: 20px; }
+        .stat-card { background: #1a1a1a; border: 1px solid #333; border-radius: 12px; padding: 15px; text-align: center; }
+        .stat-value { font-size: 36px; font-weight: 900; color: #F6B01F; }
+        .stat-label { font-size: 11px; color: #999; margin-top: 5px; text-transform: uppercase; }
+        .alerta-critico { background: linear-gradient(135deg, #ff0000 0%, #cc0000 100%); color: white; padding: 15px; border-radius: 12px; margin: 15px 0; font-weight: bold; animation: pulse 1.5s infinite; border: 3px solid #990000; }
+        @keyframes pulse { 0%, 100% { transform: scale(1); opacity: 1; } 50% { transform: scale(1.02); opacity: 0.9; } }
+        .alerta-ok { background: linear-gradient(135deg, #d4edda 0%, #c3e6cb 100%); color: #155724; padding: 15px; border-radius: 12px; margin: 15px 0; font-weight: bold; border: 2px solid #28a745; }
+        .btn { width: 100%; padding: 15px; font-size: 18px; font-weight: bold; background: linear-gradient(135deg, #F6B01F 0%, #e5a00f 100%); color: #000; border: none; border-radius: 12px; cursor: pointer; margin-top: 10px; transition: all 0.3s; }
+        .btn:hover { transform: translateY(-2px); box-shadow: 0 5px 15px rgba(246, 176, 31, 0.4); }
+        .btn-secondary { background: #dc3545; color: white; }
+        .btn-success { background: #28a745; color: white; }
+        .btn-small { width: auto; padding: 8px 15px; font-size: 14px; display: inline-block; margin: 5px; }
+        .input { width: 100%; padding: 15px; font-size: 16px; background: #0a0a0a; border: 2px solid #333; border-radius: 12px; color: #fff; margin-bottom: 10px; }
+        .input:focus { outline: none; border-color: #F6B01F; }
+        .input-file { width: 100%; padding: 15px; border: 3px dashed #F6B01F; border-radius: 12px; background: rgba(246, 176, 31, 0.1); margin-bottom: 10px; cursor: pointer; }
+        .label { display: block; margin: 15px 0 8px 0; font-weight: bold; font-size: 14px; color: #F6B01F; }
+        .titulo { color: #F6B01F; font-size: 20px; margin: 20px 0 10px 0; border-bottom: 3px solid #F6B01F; padding-bottom: 10px; }
+        .hidden { display: none !important; }
+        .info-line { margin: 8px 0; font-size: 14px; }
+        .info-line strong { color: #F6B01F; }
+        .tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 20px; }
+        .tab { padding: 12px; background: #0a0a0a; border: 1px solid #333; border-radius: 10px; color: #999; cursor: pointer; font-weight: bold; text-align: center; transition: all 0.3s; }
+        .tab.active { background: #F6B01F; color: #000; border-color: #F6B01F; }
+        table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+        th { background: #F6B01F; color: #000; padding: 10px; font-size: 13px; text-align: left; }
+        td { padding: 10px; border-bottom: 1px solid #333; font-size: 13px; }
+        .whatsapp-btn { background: #25D366; color: white; }
+        @media (max-width: 600px) { .stats-grid { grid-template-columns: repeat(3, 1fr); } .tabs { grid-template-columns: repeat(2, 1fr); } }
     </style>
 </head>
 <body>
-    <div class="card">
-        <div class="header">
-            <h2 style="margin:0;">🚜 Minha Frota</h2>
-            <span style="font-size: 12px; background: #eee; padding: 5px; border-radius: 5px;">ID: #001</span>
+<div class="container">
+    <!-- TELA INICIAL -->
+    <div id="telaInicial">
+        <div class="logo-header">
+            <div class="logo-text">MACROMAQ</div>
+            <div class="logo-subtitle">FILIAL BELO HORIZONTE</div>
+            <div style="font-size: 10px; color: #000; opacity: 0.7; margin-top: 5px;">Juntos movimentando soluções!</div>
         </div>
-        
-        <div class="info-grid">
-            <div><span class="label">SÉRIE:</span><span class="valor">H2026-XYZ</span></div>
-            <div><span class="label">EMPRESA:</span><span class="valor">EPILIFT</span></div>
-            <div><span class="label">HORÍMETRO:</span><span class="valor">85h / 100h</span></div>
-            <div><span class="label">ÚLT. REVISÃO:</span><span class="valor">Há 80 dias</span></div>
-        </div>
-
-        <div class="status-alerta">
-            🚨 REVISÃO PENDENTE!<br>
-            <small>Faltam 15h (Uso) ou 10 dias (Tempo)</small>
-        </div>
-
-        <p style="font-size: 13px; color: #666;">Próximo passo: Revisão de 100h ou Vencimento de 3 meses.</p>
-
-        <button class="btn-zap" onclick="alert('Enviando alerta de manutenção para o WhatsApp da Macromaq...')">
-            📲 Agendar Manutenção Agora
-        </button>
+        <h2 style="text-align: center; color: #F6B01F; margin: 30px 0;">Bem-vindo<br>Pós-venda Macromaq</h2>
+        <button class="btn" onclick="irPara('lancamento')">📝 Lançamento de Horímetro</button>
+        <button class="btn btn-success" onclick="irPara('cadastro')">➕ Cadastro de Equipamento</button>
+        <button class="btn" onclick="irPara('tecnico')">🔧 Área Técnico</button>
+        <button class="btn btn-secondary" onclick="irPara('admin')">⚙️ Área Administrativa</button>
+        <button class="btn btn-success" onclick="irPara('cliente')">👤 Área Cliente</button>
     </div>
+
+    <!-- LANÇAMENTO DE HORÍMETRO -->
+    <div id="telaLancamento" class="hidden">
+        <div class="logo-header"><div class="logo-text">MACROMAQ</div><div class="logo-subtitle">LANÇAMENTO DE HORÍMETRO</div></div>
+        <button class="btn btn-secondary" onclick="irPara('inicial')">← Voltar</button>
+        <div class="card">
+            <h3 class="titulo">Lançar Horímetro</h3>
+            <label class="label">Número de Série *</label>
+            <input type="text" class="input" id="lancSerial" placeholder="Ex: EQUIP-001">
+            <label class="label">Valor do Horímetro (horas) *</label>
+            <input type="number" class="input" id="lancHorimetro" placeholder="Ex: 125.5" step="0.1">
+            <label class="label">📸 Foto do Horímetro *</label>
+            <input type="file" class="input-file" id="lancFoto" accept="image/*" capture="environment">
+            <div id="lancFotoPreview"></div>
+            <button class="btn" onclick="lancarHorimetro()">✅ Lançar Horímetro</button>
+        </div>
+    </div>
+
+    <!-- CADASTRO DE EQUIPAMENTO -->
+    <div id="telaCadastro" class="hidden">
+        <div class="logo-header"><div class="logo-text">MACROMAQ</div><div class="logo-subtitle">CADASTRO DE EQUIPAMENTO</div></div>
+        <button class="btn btn-secondary" onclick="irPara('inicial')">← Voltar</button>
+        <div class="card">
+            <h3 class="titulo">Novo Equipamento</h3>
+            <label class="label">Número de Série *</label>
+            <input type="text" class="input" id="cadSerial" placeholder="Ex: EQUIP-001">
+            <label class="label">CPF ou CNPJ *</label>
+            <input type="text" class="input" id="cadCpfCnpj" placeholder="000.000.000-00">
+            <label class="label">Nome / Empresa *</label>
+            <input type="text" class="input" id="cadNome" placeholder="Nome do cliente">
+            <label class="label">WhatsApp *</label>
+            <input type="tel" class="input" id="cadWhatsapp" placeholder="(31) 99999-9999">
+            <label class="label">📸 Foto da Placa (opcional)</label>
+            <input type="file" class="input-file" id="cadFotoPlaca" accept="image/*" capture="environment">
+            <label class="label">📸 Foto do Horímetro (opcional)</label>
+            <input type="file" class="input-file" id="cadFotoHor" accept="image/*" capture="environment">
+            <label class="label">Horímetro Inicial *</label>
+            <input type="number" class="input" id="cadHorIni" placeholder="Ex: 0" step="0.1">
+            <button class="btn" onclick="cadastrarEquipamento()">✅ Cadastrar Equipamento</button>
+        </div>
+    </div>
+
+    <!-- ÁREA TÉCNICO -->
+    <div id="telaTecnico" class="hidden">
+        <div class="logo-header"><div class="logo-text">MACROMAQ</div><div class="logo-subtitle" id="tecnicoNome">ÁREA TÉCNICO</div></div>
+        <div id="tecnicoLogin">
+            <button class="btn btn-secondary" onclick="irPara('inicial')">← Voltar</button>
+            <div class="card">
+                <h3 class="titulo">Login Técnico</h3>
+                <input type="password" class="input" id="tecnicoSenha" placeholder="Digite seu nome (Daniel ou Roberto)">
+                <button class="btn" onclick="loginTecnico()">🔓 Entrar</button>
+            </div>
+        </div>
+        <div id="tecnicoLogado" class="hidden">
+            <button class="btn btn-secondary" onclick="sairTecnico()">🚪 Sair</button>
+            <div class="card">
+                <h3 class="titulo">Lançamento de Serviço</h3>
+                <label class="label">Número de Série *</label>
+                <input type="text" class="input" id="tecSerial" placeholder="Ex: EQUIP-001">
+                <label class="label">Horímetro (horas) *</label>
+                <input type="number" class="input" id="tecHorimetro" placeholder="125.5" step="0.1">
+                <label class="label">Descrição do Serviço *</label>
+                <textarea class="input" id="tecDescricao" placeholder="Descreva o serviço realizado..." rows="4"></textarea>
+                <label class="label">📸 Foto do Horímetro *</label>
+                <input type="file" class="input-file" id="tecFoto" accept="image/*" capture="environment">
+                <button class="btn" onclick="lancarServico()">✅ Lançar Serviço</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ÁREA ADMIN -->
+    <div id="telaAdmin" class="hidden">
+        <div class="logo-header"><div class="logo-text">MACROMAQ</div><div class="logo-subtitle">PAINEL ADMINISTRATIVO</div></div>
+        <div id="adminLogin">
+            <button class="btn btn-secondary" onclick="irPara('inicial')">← Voltar</button>
+            <div class="card">
+                <h3 class="titulo">Login Administrador</h3>
+                <input type="password" class="input" id="adminSenha" placeholder="Digite a senha">
+                <button class="btn" onclick="loginAdmin()">🔓 Entrar</button>
+            </div>
+        </div>
+        <div id="adminLogado" class="hidden">
+            <button class="btn btn-secondary" onclick="sairAdmin()">🚪 Sair</button>
+            <div class="stats-grid">
+                <div class="stat-card"><div class="stat-value" id="statEquips">0</div><div class="stat-label">Equipamentos</div></div>
+                <div class="stat-card"><div class="stat-value" id="statServs">0</div><div class="stat-label">Serviços</div></div>
+                <div class="stat-card"><div class="stat-value" id="statAlertas" style="color: #ff0000;">0</div><div class="stat-label">Alertas</div></div>
+            </div>
+            <div class="tabs">
+                <div class="tab active" onclick="mudarAba('equipamentos')">🔧 Equip.</div>
+                <div class="tab" onclick="mudarAba('servicos')">📝 Serviços</div>
+                <div class="tab" onclick="mudarAba('planilha')">📊 Planilha</div>
+            </div>
+            <div id="abaEquipamentos"><h3 class="titulo">🔧 Equipamentos</h3><div id="listaEquipamentos"></div></div>
+            <div id="abaServicos" class="hidden"><h3 class="titulo">📝 Serviços</h3><div id="listaServicos"></div></div>
+            <div id="abaPlanilha" class="hidden"><h3 class="titulo">📊 Planilha de Serviços</h3><button class="btn" onclick="baixarPlanilha()">📥 Baixar CSV</button><div id="tabelaPlanilha"></div></div>
+        </div>
+    </div>
+
+    <!-- ÁREA CLIENTE -->
+    <div id="telaCliente" class="hidden">
+        <div class="logo-header"><div class="logo-text">MACROMAQ</div><div class="logo-subtitle">PORTAL DO CLIENTE</div></div>
+        <div id="clienteLogin">
+            <button class="btn btn-secondary" onclick="irPara('inicial')">← Voltar</button>
+            <div class="card">
+                <h3 class="titulo">Login Cliente</h3>
+                <input type="text" class="input" id="clienteCpf" placeholder="Digite seu CPF ou CNPJ">
+                <button class="btn" onclick="loginCliente()">🔍 Buscar</button>
+            </div>
+        </div>
+        <div id="clienteLogado" class="hidden">
+            <p style="text-align: center; margin-bottom: 20px;"><strong id="clienteDoc"></strong></p>
+            <button class="btn btn-secondary" onclick="sairCliente()">🚪 Sair</button>
+            <h3 class="titulo">📦 Meus Equipamentos</h3>
+            <div id="clienteEquipamentos"></div>
+            <h3 class="titulo">🔧 Manutenções</h3>
+            <div id="clienteServicos"></div>
+        </div>
+    </div>
+</div>
+
+<script>
+let equipamentos = [];
+let servicos = [];
+let usuarioTecnico = null;
+
+function carregarDados() {
+    const eq = localStorage.getItem('macromaq_equipamentos');
+    const serv = localStorage.getItem('macromaq_servicos');
+    if (eq) equipamentos = JSON.parse(eq);
+    if (serv) servicos = JSON.parse(serv);
+}
+
+function salvarDados() {
+    localStorage.setItem('macromaq_equipamentos', JSON.stringify(equipamentos));
+    localStorage.setItem('macromaq_servicos', JSON.stringify(servicos));
+}
+
+function irPara(tela) {
+    const telas = ['telaInicial', 'telaLancamento', 'telaCadastro', 'telaTecnico', 'telaAdmin', 'telaCliente'];
+    telas.forEach(t => document.getElementById(t).classList.add('hidden'));
+    document.getElementById('tela' + tela.charAt(0).toUpperCase() + tela.slice(1)).classList.remove('hidden');
+}
+
+function calcularAlerta(h) {
+    if (h < 100) {
+        const faltam = 100 - h;
+        if (faltam <= 15) return { status: 'critical', msg: \`⚠️ Atenção à Manutenção!\\nNão perca sua garantia — realize sua revisão com a Macromaq!\\n⏰ Faltam \${faltam.toFixed(0)}h para revisão de 100h\` };
+        return { status: 'ok', msg: \`✅ Próxima revisão: 100h (faltam \${faltam.toFixed(0)}h)\` };
+    }
+    const proxima = Math.ceil(h / 250) * 250;
+    const faltam = proxima - h;
+    if (faltam <= 50 && faltam >= 0) return { status: 'critical', msg: \`⚠️ Atenção à Manutenção!\\nNão perca sua garantia — realize sua revisão com a Macromaq!\\n⏰ Faltam \${faltam.toFixed(0)}h para revisão de \${proxima}h\` };
+    if (faltam < 0 && Math.abs(faltam) <= 50) return { status: 'critical', msg: \`⚠️ Atenção à Manutenção!\\nNão perca sua garantia — realize sua revisão com a Macromaq!\\n⏰ Passou \${Math.abs(faltam).toFixed(0)}h da revisão de \${proxima}h\` };
+    return { status: 'ok', msg: \`✅ Próxima revisão: \${proxima}h (faltam \${faltam.toFixed(0)}h)\` };
+}
+
+function formatarDocumento(doc) {
+    const num = doc.replace(/\\D/g, '');
+    if (num.length <= 11) return num.replace(/(\\d{3})(\\d{3})(\\d{3})(\\d{2})/, '$1.$2.$3-$4');
+    return num.replace(/(\\d{2})(\\d{3})(\\d{3})(\\d{4})(\\d{2})/, '$1.$2.$3/$4-$5');
+}
+
+function fileToBase64(file) {
+    return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result);
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+    });
+}
+
+async function lancarHorimetro() {
+    const serial = document.getElementById('lancSerial').value.toUpperCase();
+    const horimetro = parseFloat(document.getElementById('lancHorimetro').value);
+    const foto = document.getElementById('lancFoto').files[0];
+    if (!serial || !horimetro || !foto) { alert('❌ Preencha todos os campos!'); return; }
+    const eq = equipamentos.find(e => e.serial === serial);
+    if (!eq) { alert('❌ Equipamento não encontrado! Cadastre primeiro.'); return; }
+    const fotoBase64 = await fileToBase64(foto);
+    eq.horimetros.push({ valor: horimetro, foto: fotoBase64, data: new Date().toLocaleString('pt-BR'), tipo: 'lancamento' });
+    salvarDados();
+    alert('✅ Horímetro lançado!');
+    document.getElementById('lancSerial').value = '';
+    document.getElementById('lancHorimetro').value = '';
+    document.getElementById('lancFoto').value = '';
+}
+
+async function cadastrarEquipamento() {
+    const serial = document.getElementById('cadSerial').value.toUpperCase();
+    const cpfCnpj = formatarDocumento(document.getElementById('cadCpfCnpj').value);
+    const nome = document.getElementById('cadNome').value;
+    const whatsapp = document.getElementById('cadWhatsapp').value;
+    const fotoPlaca = document.getElementById('cadFotoPlaca').files[0];
+    const fotoHor = document.getElementById('cadFotoHor').files[0];
+    const horIni = parseFloat(document.getElementById('cadHorIni').value);
+    if (!serial || !cpfCnpj || !nome || !whatsapp || !horIni) { alert('❌ Preencha os campos obrigatórios!'); return; }
+    if (equipamentos.find(e => e.serial === serial)) { alert('❌ Equipamento já cadastrado!'); return; }
+    let placaBase64 = null, horBase64 = null;
+    if (fotoPlaca) placaBase64 = await fileToBase64(fotoPlaca);
+    if (fotoHor) horBase64 = await fileToBase64(fotoHor);
+    equipamentos.push({ id: Date.now(), serial, cpfCnpj, nome, whatsapp, fotoPlaca: placaBase64, horimetros: [{ valor: horIni, foto: horBase64, data: new Date().toLocaleString('pt-BR'), tipo: 'cadastro' }], dataCadastro: new Date().toLocaleString('pt-BR') });
+    salvarDados();
+    alert('✅ Equipamento cadastrado!');
+    ['cadSerial','cadCpfCnpj','cadNome','cadWhatsapp','cadFotoPlaca','cadFotoHor','cadHorIni'].forEach(id => document.getElementById(id).value = '');
+}
+
+function loginTecnico() {
+    const senha = document.getElementById('tecnicoSenha').value;
+    if (senha === 'Daniel' || senha === 'Roberto') {
+        usuarioTecnico = senha;
+        document.getElementById('tecnicoNome').textContent = 'TÉCNICO: ' + senha;
+        document.getElementById('tecnicoLogin').classList.add('hidden');
+        document.getElementById('tecnicoLogado').classList.remove('hidden');
+    } else { alert('❌ Senha incorreta!'); }
+}
+
+function sairTecnico() {
+    usuarioTecnico = null;
+    document.getElementById('tecnicoLogin').classList.remove('hidden');
+    document.getElementById('tecnicoLogado').classList.add('hidden');
+    document.getElementById('tecnicoSenha').value = '';
+}
+
+async function lancarServico() {
+    const serial = document.getElementById('tecSerial').value.toUpperCase();
+    const horimetro = parseFloat(document.getElementById('tecHorimetro').value);
+    const descricao = document.getElementById('tecDescricao').value;
+    const foto = document.getElementById('tecFoto').files[0];
+    if (!serial || !horimetro || !descricao || !foto) { alert('❌ Preencha todos os campos!'); return; }
+    const fotoBase64 = await fileToBase64(foto);
+    servicos.push({ id: Date.now(), serial, tecnico: usuarioTecnico, horimetro, foto: fotoBase64, descricao, data: new Date().toLocaleString('pt-BR') });
+    const eq = equipamentos.find(e => e.serial === serial);
+    if (eq) eq.horimetros.push({ valor: horimetro, foto: fotoBase64, data: new Date().toLocaleString('pt-BR'), tecnico: usuarioTecnico });
+    salvarDados();
+    alert('✅ Serviço lançado!');
+    ['tecSerial','tecHorimetro','tecDescricao','tecFoto'].forEach(id => document.getElementById(id).value = '');
+}
+
+function loginAdmin() {
+    const senha = document.getElementById('adminSenha').value;
+    if (senha === '195396') {
+        document.getElementById('adminLogin').classList.add('hidden');
+        document.getElementById('adminLogado').classList.remove('hidden');
+        carregarDashboardAdmin();
+    } else { alert('❌ Senha incorreta!'); }
+}
+
+function sairAdmin() {
+    document.getElementById('adminLogin').classList.remove('hidden');
+    document.getElementById('adminLogado').classList.add('hidden');
+    document.getElementById('adminSenha').value = '';
+}
+
+function carregarDashboardAdmin() {
+    document.getElementById('statEquips').textContent = equipamentos.length;
+    document.getElementById('statServs').textContent = servicos.length;
+    let alertas = 0;
+    equipamentos.forEach(eq => {
+        const ultimo = eq.horimetros[eq.horimetros.length - 1];
+        if (ultimo && calcularAlerta(ultimo.valor).status === 'critical') alertas++;
+    });
+    document.getElementById('statAlertas').textContent = alertas;
+    renderizarEquipamentosAdmin();
+    renderizarServicosAdmin();
+}
+
+function renderizarEquipamentosAdmin() {
+    const html = equipamentos.map(eq => {
+        const ultimo = eq.horimetros[eq.horimetros.length - 1];
+        const alert = ultimo ? calcularAlerta(ultimo.valor) : null;
+        return \`<div class="card card-equipamento">
+            <h4 style="color: #F6B01F; margin-bottom: 10px;">📟 \${eq.serial}</h4>
+            <div class="info-line"><strong>Cliente:</strong> \${eq.nome}</div>
+            <div class="info-line"><strong>CPF/CNPJ:</strong> \${eq.cpfCnpj}</div>
+            <div class="info-line"><strong>WhatsApp:</strong> \${eq.whatsapp}</div>
+            \${ultimo ? \`<div class="info-line"><strong>Último:</strong> \${ultimo.valor}h</div>\` : ''}
+            \${alert ? \`<div class="\${alert.status === 'critical' ? 'alerta-critico' : 'alerta-ok'}">\${alert.msg.replace(/\\n/g, '<br>')}</div>\` : ''}
+            \${alert && alert.status === 'critical' ? \`<button class="btn btn-small whatsapp-btn" onclick="enviarWhatsApp('\${eq.id}')">📲 WhatsApp</button>\` : ''}
+            <button class="btn btn-small btn-secondary" onclick="excluirEquip('\${eq.id}')">🗑️ Excluir</button>
+        </div>\`;
+    }).join('');
+    document.getElementById('listaEquipamentos').innerHTML = html || '<p style="text-align: center; color: #999;">Nenhum equipamento</p>';
+}
+
+function renderizarServicosAdmin() {
+    const html = servicos.map(serv => \`
+        <div class="card">
+            <div class="info-line"><strong>Equipamento:</strong> \${serv.serial}</div>
+            <div class="info-line"><strong>Técnico:</strong> \${serv.tecnico}</div>
+            <div class="info-line"><strong>Data:</strong> \${serv.data}</div>
+            <div class="info-line"><strong>Horímetro:</strong> \${serv.horimetro}h</div>
+            <div class="info-line">\${serv.descricao}</div>
+            <button class="btn btn-small btn-secondary" onclick="excluirServ('\${serv.id}')">🗑️ Excluir</button>
+        </div>
+    \`).join('');
+    document.getElementById('listaServicos').innerHTML = html || '<p style="text-align: center; color: #999;">Nenhum serviço</p>';
+}
+
+function mudarAba(aba) {
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    event.target.classList.add('active');
+    document.getElementById('abaEquipamentos').classList.add('hidden');
+    document.getElementById('abaServicos').classList.add('hidden');
+    document.getElementById('abaPlanilha').classList.add('hidden');
+    if (aba === 'equipamentos') document.getElementById('abaEquipamentos').classList.remove('hidden');
+    if (aba === 'servicos') document.getElementById('abaServicos').classList.remove('hidden');
+    if (aba === 'planilha') { document.getElementById('abaPlanilha').classList.remove('hidden'); renderizarPlanilha(); }
+}
+
+function renderizarPlanilha() {
+    const html = \`<table><thead><tr><th>Serial</th><th>Cliente</th><th>Técnico</th><th>Data</th><th>Horas</th></tr></thead><tbody>
+        \${servicos.map(s => { const eq = equipamentos.find(e => e.serial === s.serial); return \`<tr><td>\${s.serial}</td><td>\${eq?.nome || '-'}</td><td>\${s.tecnico}</td><td>\${s.data}</td><td>\${s.horimetro}h</td></tr>\`; }).join('')}
+    </tbody></table>\`;
+    document.getElementById('tabelaPlanilha').innerHTML = html;
+}
+
+function baixarPlanilha() {
+    const csv = [
+        ['Serial', 'Cliente', 'CPF/CNPJ', 'WhatsApp', 'Técnico', 'Data', 'Horímetro', 'Descrição'].join(';'),
+        ...servicos.map(s => { const eq = equipamentos.find(e => e.serial === s.serial); return [s.serial, eq?.nome || '', eq?.cpfCnpj || '', eq?.whatsapp || '', s.tecnico, s.data, s.horimetro, \`"\${s.descricao}"\`].join(';'); })
+    ].join('\\n');
+    const blob = new Blob(['\\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url; a.download = 'macromaq_servicos.csv'; a.click();
+    URL.revokeObjectURL(url);
+}
+
+function enviarWhatsApp(eqId) {
+    const eq = equipamentos.find(e => e.id == eqId);
+    const whats = eq.whatsapp.replace(/\\D/g, '');
+    const ultimo = eq.horimetros[eq.horimetros.length - 1];
+    const msg = \`🔧 *Macromaq - Filial Belo Horizonte*\\nJuntos movimentando soluções!\\n\\nOlá, *\${eq.nome}*!\\n\\n⚠️ *ATENÇÃO: Sua revisão está vencendo!*\\n\\n📟 Equipamento: *\${eq.serial}*\\n📊 Horímetro: *\${ultimo.valor}h*\\n\\n❗ *IMPORTANTE:* Caso a revisão vença ou não seja realizada, você *perderá a garantia* do equipamento!\\n\\n📞 Confirme: (31) 3333-3333\\n\\n---\\n*Macromaq - Filial Belo Horizonte*\\nJuntos movimentando soluções!\`;
+    window.open(\`https://wa.me/55\${whats}?text=\${encodeURIComponent(msg)}\`, '_blank');
+}
+
+function excluirEquip(eqId) {
+    if (confirm('Excluir equipamento?')) { equipamentos = equipamentos.filter(e => e.id != eqId); salvarDados(); carregarDashboardAdmin(); }
+}
+
+function excluirServ(servId) {
+    if (confirm('Excluir serviço?')) { servicos = servicos.filter(s => s.id != servId); salvarDados(); renderizarServicosAdmin(); }
+}
+
+function loginCliente() {
+    const cpf = formatarDocumento(document.getElementById('clienteCpf').value);
+    const meusEquips = equipamentos.filter(e => e.cpfCnpj === cpf);
+    if (meusEquips.length === 0) { alert('❌ Nenhum equipamento encontrado para este documento!'); return; }
+    document.getElementById('clienteDoc').textContent = cpf;
+    document.getElementById('clienteLogin').classList.add('hidden');
+    document.getElementById('clienteLogado').classList.remove('hidden');
+    renderizarClienteDados(cpf);
+}
+
+function sairCliente() {
+    document.getElementById('clienteLogin').classList.remove('hidden');
+    document.getElementById('clienteLogado').classList.add('hidden');
+    document.getElementById('clienteCpf').value = '';
+}
+
+function renderizarClienteDados(cpf) {
+    const meusEquips = equipamentos.filter(e => e.cpfCnpj === cpf);
+    const meusServs = servicos.filter(s => meusEquips.some(e => e.serial === s.serial));
+    const htmlEquips = meusEquips.map(eq => {
+        const ultimo = eq.horimetros[eq.horimetros.length - 1];
+        const alert = ultimo ? calcularAlerta(ultimo.valor) : null;
+        return \`<div class="card card-equipamento">
+            <h4 style="color: #F6B01F;">📟 \${eq.serial}</h4>
+            \${ultimo ? \`<p style="font-size: 24px; font-weight: bold; color: #F6B01F; margin: 10px 0;">\${ultimo.valor}h</p>\` : ''}
+            \${alert ? \`<div class="\${alert.status === 'critical' ? 'alerta-critico' : 'alerta-ok'}">\${alert.msg.replace(/\\n/g, '<br>')}</div>\` : ''}
+            <h5 style="margin-top: 15px;">Histórico:</h5>
+            <table><thead><tr><th>Data</th><th>Horas</th><th>Técnico</th></tr></thead>
+            <tbody>\${eq.horimetros.map(h => \`<tr><td>\${h.data}</td><td>\${h.valor}h</td><td>\${h.tecnico || '-'}</td></tr>\`).join('')}</tbody></table>
+        </div>\`;
+    }).join('');
+    const htmlServs = meusServs.map(serv => \`
+        <div class="card">
+            <div class="info-line"><strong>Equipamento:</strong> \${serv.serial}</div>
+            <div class="info-line"><strong>Técnico:</strong> \${serv.tecnico}</div>
+            <div class="info-line"><strong>Data:</strong> \${serv.data}</div>
+            <div class="info-line"><strong>Horímetro:</strong> \${serv.horimetro}h</div>
+            <div class="info-line">\${serv.descricao}</div>
+        </div>
+    \`).join('');
+    document.getElementById('clienteEquipamentos').innerHTML = htmlEquips || '<p style="text-align: center; color: #999;">Nenhum equipamento</p>';
+    document.getElementById('clienteServicos').innerHTML = htmlServs || '<p style="text-align: center; color: #999;">Nenhuma manutenção</p>';
+}
+
+carregarDados();
+<\/script>
 </body>
-</html>
+</html>`;
+
+    return new Response(html, {
+      headers: {
+        "Content-Type": "text/html;charset=UTF-8",
+      },
+    });
+  },
+};
